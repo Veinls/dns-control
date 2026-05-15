@@ -1,29 +1,51 @@
 # dns-control
 
-Это клиент-серверное приложение на Golang для управления DNS-серверами удаленной машины через `/etc/resolv.conf`.
+`dns-control` – клиент-серверное приложение на Go для управления DNS-серверами удаленной машины через файл `/etc/resolv.conf`.
 
-Я реализовала сервер с REST API и CLI-клиент `dnsctl`, который умеет получать список DNS-серверов, добавлять DNS-сервер и удалять DNS-сервер.
+Я реализовала REST-сервер `dns-server` и CLI-клиент `dnsctl`. Приложение умеет получать список DNS-серверов, добавлять новый DNS-сервер и удалять существующий DNS-сервер.
 
-## Как собрать
+## Сборка
+
+Сборка из корня проекта:
 
 ```bash
 go build -o bin/dns-server ./cmd/server
 go build -o bin/dnsctl ./cmd/client
 ```
 
-## Как запустить сервер
+После сборки в директории `bin` появятся два бинарных файла:
+
+- `dns-server` — серверное приложение;
+- `dnsctl` — CLI-клиент.
+
+## Запуск сервера
+
+Запуск с явным указанием адреса и пути к `resolv.conf`:
 
 ```bash
 ./bin/dns-server --addr :8080 --resolv-path /etc/resolv.conf
 ```
 
-Также я поддержала переменные окружения:
+Для безопасной локальной проверки можно использовать временный файл:
+
+```bash
+printf '# test resolv\n' > /tmp/resolv.conf
+./bin/dns-server --addr :8080 --resolv-path /tmp/resolv.conf
+```
+
+Также я добавила поддержку переменных окружения:
 
 ```bash
 DNS_SERVER_ADDR=:8080 RESOLV_CONF_PATH=/etc/resolv.conf ./bin/dns-server
 ```
 
-## Как использовать CLI
+## Использование CLI
+
+Общий формат команды:
+
+```bash
+dnsctl --server http://localhost:8080 <command>
+```
 
 Получить список DNS-серверов:
 
@@ -49,7 +71,9 @@ DNS_SERVER_ADDR=:8080 RESOLV_CONF_PATH=/etc/resolv.conf ./bin/dns-server
 ./bin/dnsctl --help
 ```
 
-## Как запустить тесты
+## Тесты
+
+Запуск всех тестов:
 
 ```bash
 go test ./...
